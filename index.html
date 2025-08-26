@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Team Selector</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2em; }
+        #team-info img { height: 80px; }
+        #team-info { margin-top: 2em; }
+    </style>
+</head>
+<body>
+    <h1>Team Selector</h1>
+    <label for="team-select">Select a team:</label>
+    <select id="team-select">
+        <option value="">--Choose a team--</option>
+    </select>
+    <div id="team-info"></div>
+    <script>
+        // CSV data as a string
+        const csvData = `team_abbr,team_name,team_division,team_logo_espn\nARI,Arizona Cardinals,NFC West,https://a.espncdn.com/i/teamlogos/nfl/500/ari.png\nATL,Atlanta Falcons,NFC South,https://a.espncdn.com/i/teamlogos/nfl/500/atl.png\nBAL,Baltimore Ravens,AFC North,https://a.espncdn.com/i/teamlogos/nfl/500/bal.png\nBUF,Buffalo Bills,AFC East,https://a.espncdn.com/i/teamlogos/nfl/500/buf.png\nCAR,Carolina Panthers,NFC South,https://a.espncdn.com/i/teamlogos/nfl/500-dark/car.png\nCHI,Chicago Bears,NFC North,https://a.espncdn.com/i/teamlogos/nfl/500/chi.png\nCIN,Cincinnati Bengals,AFC North,https://a.espncdn.com/i/teamlogos/nfl/500/cin.png\nCLE,Cleveland Browns,AFC North,https://a.espncdn.com/i/teamlogos/nfl/500/cle.png\nDAL,Dallas Cowboys,NFC East,https://a.espncdn.com/i/teamlogos/nfl/500/dal.png\nDEN,Denver Broncos,AFC West,https://a.espncdn.com/i/teamlogos/nfl/500/den.png\nDET,Detroit Lions,NFC North,https://a.espncdn.com/i/teamlogos/nfl/500/det.png\nGB,Green Bay Packers,NFC North,https://a.espncdn.com/i/teamlogos/nfl/500/gb.png\nHOU,Houston Texans,AFC South,https://a.espncdn.com/i/teamlogos/nfl/500/hou.png\nIND,Indianapolis Colts,AFC South,https://a.espncdn.com/i/teamlogos/nfl/500/ind.png\nJAX,Jacksonville Jaguars,AFC South,https://a.espncdn.com/i/teamlogos/nfl/500/jax.png\nKC,Kansas City Chiefs,AFC West,https://a.espncdn.com/i/teamlogos/nfl/500/kc.png\nLA,Los Angeles Rams,NFC West,https://a.espncdn.com/i/teamlogos/nfl/500/lar.png\nLAC,Los Angeles Chargers,AFC West,https://a.espncdn.com/i/teamlogos/nfl/500/lac.png\nLV,Las Vegas Raiders,AFC West,https://a.espncdn.com/i/teamlogos/nfl/500/lv.png\nMIA,Miami Dolphins,AFC East,https://a.espncdn.com/i/teamlogos/nfl/500/mia.png\nMIN,Minnesota Vikings,NFC North,https://a.espncdn.com/i/teamlogos/nfl/500/min.png\nNE,New England Patriots,AFC East,https://a.espncdn.com/i/teamlogos/nfl/500/ne.png\nNO,New Orleans Saints,NFC South,https://a.espncdn.com/i/teamlogos/nfl/500/no.png\nNYG,New York Giants,NFC East,https://a.espncdn.com/i/teamlogos/nfl/500/nyg.png\nNYJ,New York Jets,AFC East,https://a.espncdn.com/i/teamlogos/nfl/500/nyj.png\nOAK,Oakland Raiders,AFC West,https://a.espncdn.com/i/teamlogos/nfl/500/lv.png\nPHI,Philadelphia Eagles,NFC East,https://a.espncdn.com/i/teamlogos/nfl/500/phi.png\nPIT,Pittsburgh Steelers,AFC North,https://a.espncdn.com/i/teamlogos/nfl/500/pit.png\nSEA,Seattle Seahawks,NFC West,https://a.espncdn.com/i/teamlogos/nfl/500/sea.png`;
+
+        // Parse CSV to array of objects
+        function parseCSV(csv) {
+            const lines = csv.trim().split('\n');
+            const headers = lines[0].split(',');
+            return lines.slice(1).map(line => {
+                const values = line.split(',');
+                const obj = {};
+                headers.forEach((h, i) => obj[h] = values[i]);
+                return obj;
+            });
+        }
+
+        const teams = parseCSV(csvData);
+        const select = document.getElementById('team-select');
+        teams.forEach(team => {
+            const option = document.createElement('option');
+            option.value = team.team_abbr;
+            option.textContent = team.team_name;
+            select.appendChild(option);
+        });
+
+        select.addEventListener('change', function() {
+            const abbr = this.value;
+            const infoDiv = document.getElementById('team-info');
+            if (!abbr) {
+                infoDiv.innerHTML = '';
+                return;
+            }
+            const team = teams.find(t => t.team_abbr === abbr);
+            if (team) {
+                infoDiv.innerHTML = `
+                    <h2>${team.team_name}</h2>
+                    <img src="${team.team_logo_espn}" alt="${team.team_name} logo"><br>
+                    <strong>Division:</strong> ${team.team_division}
+                `;
+            } else {
+                infoDiv.innerHTML = '';
+            }
+        });
+    </script>
+</body>
+</html>

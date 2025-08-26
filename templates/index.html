@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Team Data</title>
+    <style>
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        img { height: 40px; }
+    </style>
+</head>
+<body>
+    <h1>Team Selector</h1>
+    <label for="team-select">Select a team:</label>
+    <select id="team-select">
+        <option value="">--Choose a team--</option>
+    </select>
+    <div id="team-info" style="margin-top:2em;"></div>
+    <script>
+        let teams = [];
+        fetch('/api/teams')
+            .then(response => response.json())
+            .then(data => {
+                teams = data;
+                const select = document.getElementById('team-select');
+                data.forEach(team => {
+                    const option = document.createElement('option');
+                    option.value = team.team_abbr;
+                    option.textContent = team.team_name;
+                    select.appendChild(option);
+                });
+            });
+
+        document.getElementById('team-select').addEventListener('change', function() {
+            const abbr = this.value;
+            const infoDiv = document.getElementById('team-info');
+            if (!abbr) {
+                infoDiv.innerHTML = '';
+                return;
+            }
+            const team = teams.find(t => t.team_abbr === abbr);
+            if (team) {
+                infoDiv.innerHTML = `
+                    <h2>${team.team_name}</h2>
+                    <img src="${team.team_logo_espn}" alt="${team.team_name} logo" style="height:80px;"><br>
+                    <strong>Division:</strong> ${team.team_division}
+                `;
+            } else {
+                infoDiv.innerHTML = '';
+            }
+        });
+    </script>
+</body>
+</html>
